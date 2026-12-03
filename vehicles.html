@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicles - RotaFleet</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* ── Page-specific styles ── */
+        .btn-add {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.2s;
+        }
+        .btn-add:hover { background: var(--primary-dark); }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .mini-stat {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        .mini-stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .mini-stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .mini-stat-value.green  { color: var(--success); }
+        .mini-stat-value.orange { color: var(--warning); }
+        .mini-stat-value.gray   { color: var(--text-muted); }
+
+        /* Filter bar */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+        .search-input-wrap svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: var(--text-muted);
+        }
+        .search-input-wrap input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: var(--font);
+            color: var(--text-primary);
+            background: var(--bg-white);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-input-wrap input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(65,105,225,0.1);
+        }
+        .search-input-wrap input::placeholder { color: var(--text-muted); }
+        .filter-select {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: var(--font);
+            color: var(--text-primary);
+            background: var(--bg-white);
+            outline: none;
+            cursor: pointer;
+        }
+        .filter-select:focus { border-color: var(--primary); }
+
+        /* Table */
+        .table-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table thead tr {
+            background: #F9FAFB;
+        }
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        .data-table td {
+            padding: 14px 16px;
+            font-size: 14px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover td { background: #FAFAFA; }
+
+        /* Status badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+        .badge-active  { background: #DCFCE7; color: #16A34A; }
+        .badge-active::before  { background: #16A34A; }
+        .badge-idle    { background: #FEF9C3; color: #CA8A04; }
+        .badge-idle::before    { background: #CA8A04; }
+        .badge-warning { background: #FEE2E2; color: #DC2626; }
+        .badge-warning::before { background: #DC2626; }
+        .badge-offline { background: #F3F4F6; color: #6B7280; }
+        .badge-offline::before { background: #6B7280; }
+
+        /* Fuel bar */
+        .fuel-cell { min-width: 110px; }
+        .fuel-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .fuel-bar-track {
+            flex: 1;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .fuel-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .fuel-pct { font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .fuel-low    { background: var(--danger); }
+        .fuel-mid    { background: var(--warning); }
+        .fuel-high   { background: var(--success); }
+
+        /* Action button */
+        .btn-view {
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-white);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--primary);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn-view:hover {
+            background: rgba(65,105,225,0.06);
+            border-color: var(--primary);
+        }
+
+        /* Vehicle ID chip */
+        .vehicle-id {
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            color: var(--text-secondary);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-light);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-page {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-white);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.15s;
+        }
+        .btn-page:hover { background: var(--bg-page); }
+        .btn-page:disabled { opacity: 0.4; cursor: not-allowed; }
+        .page-indicator {
+            padding: 6px 12px;
+            border: 1px solid var(--primary);
+            border-radius: var(--radius-sm);
+            background: rgba(65,105,225,0.08);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-row { grid-template-columns: repeat(2,1fr); }
+        }
+        @media (max-width: 768px) {
+            .stats-row { grid-template-columns: repeat(2,1fr); }
+            .data-table th:nth-child(5),
+            .data-table td:nth-child(5) { display: none; }
+        }
+    </style>
+</head>
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="#4169E1"/>
+                    <path d="M12 10h8v3h-8V10zm-2 5h12v7H10v-7z" fill="white"/>
+                </svg>
+                <span>RotaFleet</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="11" y="11" width="7" height="7" rx="1"/><rect x="2" y="11" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+            <a href="live-tracking.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><circle cx="10" cy="10" r="7" stroke-dasharray="3 2"/></svg>
+                Live Tracking
+            </a>
+            <a href="vehicles.html" class="nav-item active">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="16" height="10" rx="2"/><path d="M5 6V5a2 2 0 014 0v1m2 0V5a2 2 0 014 0v1"/></svg>
+                Vehicles
+            </a>
+            <a href="drivers.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 18v-1a6 6 0 0112 0v1"/></svg>
+                Drivers
+            </a>
+            <a href="reports.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M2 8h16M6 12h4"/></svg>
+                Reports & Analytics
+            </a>
+            <a href="settings.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07-1.41 1.41M7.34 13.66l-1.41 1.41m9.14 0-1.41-1.41M7.34 6.34 5.93 4.93"/></svg>
+                Settings
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">JD</div>
+                <div class="user-info">
+                    <div class="user-name">John Doe</div>
+                    <div class="user-role">Operations Manager</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div class="page-title-section">
+                <h1>Vehicles</h1>
+                <p class="page-subtitle">Manage and monitor your fleet</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-add">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+                    Add Vehicle
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="mini-stat">
+                <div class="mini-stat-label">Total Vehicles</div>
+                <div class="mini-stat-value">142</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-label">Active</div>
+                <div class="mini-stat-value green">118</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-label">In Maintenance</div>
+                <div class="mini-stat-value orange">7</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-label">Inactive</div>
+                <div class="mini-stat-value gray">17</div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="search-input-wrap">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="6.5" cy="6.5" r="4.5"/><path d="M11 11l3 3"/>
+                </svg>
+                <input type="text" placeholder="Search by ID, plate, or driver...">
+            </div>
+            <select class="filter-select">
+                <option>All Status</option>
+                <option>Active</option>
+                <option>Idle</option>
+                <option>Warning</option>
+                <option>Offline</option>
+                <option>Maintenance</option>
+            </select>
+            <select class="filter-select">
+                <option>All Types</option>
+                <option>Truck</option>
+                <option>Van</option>
+                <option>Pickup</option>
+            </select>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Vehicle ID</th>
+                        <th>Plate Number</th>
+                        <th>Type</th>
+                        <th>Driver</th>
+                        <th>Status</th>
+                        <th>Fuel</th>
+                        <th>Last Location</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="vehicle-id">TRK-9921</span></td>
+                        <td>B 1234 XYZ</td>
+                        <td>Truck</td>
+                        <td>Ahmad Fauzi</td>
+                        <td><span class="badge badge-warning">Warning</span></td>
+                        <td class="fuel-cell">
+                            <div class="fuel-wrap">
+                                <div class="fuel-bar-track"><div class="fuel-bar-fill fuel-low" style="width:12%"></div></div>
+                                <span class="fuel-pct" style="color:var(--danger)">12%</span>
+                            </div>
+                        </td>
+                        <td>Jakarta Port</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="vehicle-id">TRK-8842</span></td>
+                        <td>B 5678 ABC</td>
+                        <td>Truck</td>
+                        <td>Budi Santoso</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td class="fuel-cell">
+                            <div class="fuel-wrap">
+                                <div class="fuel-bar-track"><div class="fuel-bar-fill fuel-high" style="width:78%"></div></div>
+                                <span class="fuel-pct">78%</span>
+                            </div>
+                        </td>
+                        <td>Jl. Sudirman</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="vehicle-id">TRK-7710</span></td>
+                        <td>B 9012 DEF</td>
+                        <td>Van</td>
+                        <td>Chandra Wijaya</td>
+                        <td><span class="badge badge-idle">Idle</span></td>
+                        <td class="fuel-cell">
+                            <div class="fuel-wrap">
+                                <div class="fuel-bar-track"><div class="fuel-bar-fill fuel-mid" style="width:55%"></div></div>
+                                <span class="fuel-pct">55%</span>
+                            </div>
+                        </td>
+                        <td>Tanah Abang</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="vehicle-id">TRK-6604</span></td>
+                        <td>B 3456 GHI</td>
+                        <td>Truck</td>
+                        <td>Dimas Prayoga</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td class="fuel-cell">
+                            <div class="fuel-wrap">
+                                <div class="fuel-bar-track"><div class="fuel-bar-fill fuel-high" style="width:91%"></div></div>
+                                <span class="fuel-pct">91%</span>
+                            </div>
+                        </td>
+                        <td>Kebayoran Baru</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="vehicle-id">TRK-5531</span></td>
+                        <td>B 7890 JKL</td>
+                        <td>Pickup</td>
+                        <td>Eko Prasetyo</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td class="fuel-cell">
+                            <div class="fuel-wrap">
+                                <div class="fuel-bar-track"><div class="fuel-bar-fill fuel-high" style="width:67%"></div></div>
+                                <span class="fuel-pct">67%</span>
+                            </div>
+                        </td>
+                        <td>Pulogadung</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="vehicle-id">TRK-4418</span></td>
+                        <td>B 1122 MNO</td>
+                        <td>Truck</td>
+                        <td>Fajar Nugroho</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td class="fuel-cell">
+                            <div class="fuel-wrap">
+                                <div class="fuel-bar-track"><div class="fuel-bar-fill fuel-mid" style="width:44%"></div></div>
+                                <span class="fuel-pct">44%</span>
+                            </div>
+                        </td>
+                        <td>Cilandak</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="vehicle-id">TRK-3302</span></td>
+                        <td>B 3344 PQR</td>
+                        <td>Van</td>
+                        <td>Gilang Ramadhan</td>
+                        <td><span class="badge badge-offline">Offline</span></td>
+                        <td class="fuel-cell">
+                            <div class="fuel-wrap">
+                                <div class="fuel-bar-track"><div class="fuel-bar-fill fuel-mid" style="width:33%"></div></div>
+                                <span class="fuel-pct">33%</span>
+                            </div>
+                        </td>
+                        <td>Grogol</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="vehicle-id">TRK-2219</span></td>
+                        <td>B 5566 STU</td>
+                        <td>Pickup</td>
+                        <td>Hendra Kusuma</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td class="fuel-cell">
+                            <div class="fuel-wrap">
+                                <div class="fuel-bar-track"><div class="fuel-bar-fill fuel-high" style="width:82%"></div></div>
+                                <span class="fuel-pct">82%</span>
+                            </div>
+                        </td>
+                        <td>Bekasi Barat</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <span>Showing 1–8 of 142 vehicles</span>
+                <div class="pagination-controls">
+                    <button class="btn-page" disabled>
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11L5 7l4-4"/></svg>
+                        Prev
+                    </button>
+                    <span class="page-indicator">1</span>
+                    <button class="btn-page">
+                        Next
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3l4 4-4 4"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

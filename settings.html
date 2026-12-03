@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - RotaFleet</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* ── Settings layout ── */
+        .settings-layout {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* Settings sidebar */
+        .settings-nav-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .settings-nav-title {
+            padding: 16px 18px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .settings-nav {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .settings-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: var(--font);
+            transition: background 0.15s, color 0.15s;
+        }
+        .settings-nav-item:hover {
+            background: var(--bg-page);
+            color: var(--text-primary);
+        }
+        .settings-nav-item.active {
+            background: rgba(65,105,225,0.08);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Settings content panels */
+        .settings-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .settings-section {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .section-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .section-header h2 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .section-header p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .section-body {
+            padding: 24px;
+        }
+
+        /* Form rows */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px 24px;
+            margin-bottom: 24px;
+        }
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-field label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .form-field input,
+        .form-field select {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: var(--font);
+            color: var(--text-primary);
+            background: var(--bg-white);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-field input:focus,
+        .form-field select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(65,105,225,0.1);
+        }
+        .form-field.full-width { grid-column: 1 / -1; }
+
+        /* Save button */
+        .btn-save {
+            padding: 10px 22px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.2s;
+        }
+        .btn-save:hover { background: var(--primary-dark); }
+
+        /* Toggle group (Light/Dark, km/miles) */
+        .toggle-group {
+            display: inline-flex;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+        .toggle-group-btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: var(--bg-white);
+            color: var(--text-secondary);
+            font-family: var(--font);
+            transition: background 0.15s, color 0.15s;
+        }
+        .toggle-group-btn.active {
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+        }
+        .toggle-group-btn:not(:last-child) {
+            border-right: 1px solid var(--border);
+        }
+
+        .display-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .display-row:last-of-type { border-bottom: none; }
+        .display-row-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .display-row-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .display-row-control { flex-shrink: 0; }
+
+        /* CSS Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #D1D5DB;
+            border-radius: 24px;
+            transition: background 0.2s;
+        }
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+        .toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+        /* Privacy section */
+        .privacy-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-light);
+            gap: 16px;
+        }
+        .privacy-row:last-of-type { border-bottom: none; }
+        .privacy-info {}
+        .privacy-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .privacy-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-light);
+            margin-top: 4px;
+        }
+        .link-plain {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .link-plain:hover { text-decoration: underline; }
+        .link-plain.danger { color: var(--danger); }
+
+        /* Secondary & danger buttons */
+        .btn-secondary {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-white);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.15s;
+        }
+        .btn-secondary:hover { background: var(--bg-page); color: var(--text-primary); }
+
+        .btn-danger-outline {
+            padding: 8px 14px;
+            border: 1px solid var(--danger);
+            border-radius: var(--radius-sm);
+            background: var(--bg-white);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--danger);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.15s;
+        }
+        .btn-danger-outline:hover { background: #FEF2F2; }
+
+        .btn-connect {
+            padding: 8px 14px;
+            border: 1px solid var(--primary);
+            border-radius: var(--radius-sm);
+            background: var(--bg-white);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.15s;
+        }
+        .btn-connect:hover { background: rgba(65,105,225,0.06); }
+
+        /* Active Sessions */
+        .session-list { display: flex; flex-direction: column; gap: 2px; }
+        .session-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .session-item:last-child { border-bottom: none; }
+        .session-icon {
+            width: 38px; height: 38px;
+            background: var(--bg-page);
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+        }
+        .session-item.current .session-icon { background: rgba(65,105,225,0.08); color: var(--primary); }
+        .session-info { flex: 1; }
+        .session-device { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .session-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; display: flex; align-items: center; gap: 8px; }
+        .session-current-badge {
+            background: #DCFCE7; color: #16A34A;
+            font-size: 11px; font-weight: 600;
+            padding: 1px 7px; border-radius: 20px;
+        }
+        .btn-revoke {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: none;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--danger);
+            cursor: pointer;
+            font-family: var(--font);
+            flex-shrink: 0;
+        }
+        .btn-revoke:hover { background: #FEF2F2; border-color: var(--danger); }
+
+        /* Integrations */
+        .integration-list { display: flex; flex-direction: column; gap: 2px; }
+        .integration-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .integration-item:last-child { border-bottom: none; }
+        .integration-logo {
+            width: 38px; height: 38px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; color: white;
+            flex-shrink: 0;
+        }
+        .integration-info { flex: 1; }
+        .integration-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .integration-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .integration-badge {
+            font-size: 11px; font-weight: 600;
+            padding: 3px 9px; border-radius: 20px;
+            background: var(--bg-page); color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+        .integration-badge.connected { background: #DCFCE7; color: #16A34A; }
+
+        /* API Key */
+        .api-key-row {
+            display: flex; align-items: center;
+            justify-content: space-between; gap: 16px;
+            padding: 14px 0;
+        }
+        .api-key-label { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+        .api-key-value { font-size: 13px; color: var(--text-secondary); font-family: monospace; }
+        .api-key-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+        /* Billing */
+        .plan-card {
+            background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%);
+            border: 1px solid #C7D2FE;
+            border-radius: var(--radius-md);
+            padding: 24px;
+        }
+        .plan-badge {
+            display: inline-block;
+            background: var(--primary); color: white;
+            font-size: 12px; font-weight: 700;
+            padding: 4px 12px; border-radius: 20px;
+            margin-bottom: 12px;
+        }
+        .plan-price { font-size: 32px; font-weight: 800; color: var(--text-primary); line-height: 1; margin-bottom: 6px; }
+        .plan-period { font-size: 16px; font-weight: 500; color: var(--text-secondary); }
+        .plan-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+        .usage-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+        .usage-bar-bg { height: 6px; background: #E5E7EB; border-radius: 3px; overflow: hidden; }
+        .usage-bar-fill { height: 100%; border-radius: 3px; }
+
+        .payment-card {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px; border: 1px solid var(--border);
+            border-radius: var(--radius-sm); background: var(--bg-page);
+        }
+        .payment-card-icon { flex-shrink: 0; }
+        .payment-card-info { flex: 1; }
+        .payment-card-name { font-size: 14px; font-weight: 600; }
+        .payment-card-exp { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+        /* Data table (reused in billing) */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .data-table thead tr { background: #F9FAFB; }
+        .data-table th {
+            padding: 12px 20px; text-align: left;
+            font-size: 12px; font-weight: 600;
+            color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+        }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover td { background: #F9FAFB; }
+
+        .status-badge {
+            display: inline-block;
+            font-size: 11px; font-weight: 600;
+            padding: 3px 9px; border-radius: 20px;
+        }
+        .status-active { background: #DCFCE7; color: #16A34A; }
+
+        @media (max-width: 1100px) {
+            .settings-layout { grid-template-columns: 1fr; }
+            .settings-nav-card { display: flex; overflow-x: auto; }
+            .settings-nav { flex-direction: row; }
+        }
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .api-key-row { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="#4169E1"/>
+                    <path d="M12 10h8v3h-8V10zm-2 5h12v7H10v-7z" fill="white"/>
+                </svg>
+                <span>RotaFleet</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="11" y="11" width="7" height="7" rx="1"/><rect x="2" y="11" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+            <a href="live-tracking.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><circle cx="10" cy="10" r="7" stroke-dasharray="3 2"/></svg>
+                Live Tracking
+            </a>
+            <a href="vehicles.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="16" height="10" rx="2"/><path d="M5 6V5a2 2 0 014 0v1m2 0V5a2 2 0 014 0v1"/></svg>
+                Vehicles
+            </a>
+            <a href="drivers.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 18v-1a6 6 0 0112 0v1"/></svg>
+                Drivers
+            </a>
+            <a href="reports.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M2 8h16M6 12h4"/></svg>
+                Reports & Analytics
+            </a>
+            <a href="settings.html" class="nav-item active">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07-1.41 1.41M7.34 13.66l-1.41 1.41m9.14 0-1.41-1.41M7.34 6.34 5.93 4.93"/></svg>
+                Settings
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">JD</div>
+                <div class="user-info">
+                    <div class="user-name">John Doe</div>
+                    <div class="user-role">Operations Manager</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div class="page-title-section">
+                <h1>Settings</h1>
+                <p class="page-subtitle">Manage your account and preferences</p>
+            </div>
+        </header>
+
+        <div class="settings-layout">
+
+            <!-- Settings sidebar menu -->
+            <div class="settings-nav-card">
+                <div class="settings-nav-title">Configuration</div>
+                <nav class="settings-nav">
+                    <button class="settings-nav-item active" onclick="showPanel('general', this)">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/></svg>
+                        General
+                    </button>
+                    <button class="settings-nav-item" onclick="showPanel('notifications', this)">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1a5 5 0 015 5v3l1.5 2h-13L3 9V6a5 5 0 015-5z"/><path d="M6 13a2 2 0 004 0"/></svg>
+                        Notifications
+                    </button>
+                    <button class="settings-nav-item" onclick="showPanel('security', this)">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L2 4v4c0 3.5 2.5 6.3 6 7 3.5-.7 6-3.5 6-7V4L8 1z"/></svg>
+                        Security
+                    </button>
+                    <button class="settings-nav-item" onclick="showPanel('integrations', this)">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="8" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="12" r="2"/><path d="M6 8h2m2-3.5-2 2.5m2 2.5-2-2"/></svg>
+                        Integrations
+                    </button>
+                    <button class="settings-nav-item" onclick="showPanel('billing', this)">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="14" height="10" rx="1.5"/><path d="M1 7h14M4 11h3"/></svg>
+                        Billing
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Settings content panels -->
+            <div class="settings-content">
+
+                <!-- ── General Panel ── -->
+                <div id="panel-general" class="settings-panel">
+
+                    <!-- Company Information -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Company Information</h2>
+                            <p>Basic details about your organisation</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-field full-width">
+                                    <label for="company-name">Company Name</label>
+                                    <input type="text" id="company-name" value="RotaFleet Corp">
+                                </div>
+                                <div class="form-field">
+                                    <label for="industry">Industry</label>
+                                    <select id="industry">
+                                        <option selected>Fleet Management</option>
+                                        <option>Logistics</option>
+                                        <option>Transportation</option>
+                                        <option>Delivery</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label for="timezone">Timezone</label>
+                                    <select id="timezone">
+                                        <option selected>Asia/Jakarta (WIB)</option>
+                                        <option>Asia/Makassar (WITA)</option>
+                                        <option>Asia/Jayapura (WIT)</option>
+                                        <option>UTC+0</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label for="language">Language</label>
+                                    <select id="language">
+                                        <option selected>English</option>
+                                        <option>Bahasa Indonesia</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn-save">Save Changes</button>
+                        </div>
+                    </div>
+
+                    <!-- Display Preferences -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Display Preferences</h2>
+                            <p>Customise how the interface looks and formats data</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="display-row">
+                                <div>
+                                    <div class="display-row-label">Theme</div>
+                                    <div class="display-row-desc">Choose between light and dark interface</div>
+                                </div>
+                                <div class="display-row-control">
+                                    <div class="toggle-group">
+                                        <button class="toggle-group-btn active" id="theme-light" onclick="setToggle('theme','light')">Light</button>
+                                        <button class="toggle-group-btn" id="theme-dark" onclick="setToggle('theme','dark')">Dark</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="display-row">
+                                <div>
+                                    <div class="display-row-label">Date Format</div>
+                                    <div class="display-row-desc">How dates are displayed across the app</div>
+                                </div>
+                                <div class="display-row-control">
+                                    <select class="form-field select-inline" style="padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:var(--font);background:var(--bg-white);outline:none;cursor:pointer;">
+                                        <option selected>DD/MM/YYYY</option>
+                                        <option>MM/DD/YYYY</option>
+                                        <option>YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="display-row" style="border-bottom:none;margin-bottom:20px;">
+                                <div>
+                                    <div class="display-row-label">Distance Unit</div>
+                                    <div class="display-row-desc">Unit used for distance values across the app</div>
+                                </div>
+                                <div class="display-row-control">
+                                    <div class="toggle-group">
+                                        <button class="toggle-group-btn active" id="unit-km" onclick="setToggle('unit','km')">km</button>
+                                        <button class="toggle-group-btn" id="unit-miles" onclick="setToggle('unit','miles')">miles</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn-save">Save Preferences</button>
+                        </div>
+                    </div>
+
+                    <!-- Data & Privacy -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Data & Privacy</h2>
+                            <p>Control how your data is used and shared</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Share anonymous usage data</div>
+                                    <div class="privacy-desc">Help us improve RotaFleet by sending anonymised analytics</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Receive product updates</div>
+                                    <div class="privacy-desc">Get notified about new features and improvements</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="link-actions">
+                                <a class="link-plain" href="#">Download my data</a>
+                                <a class="link-plain danger" href="#">Delete account</a>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- /#panel-general -->
+
+                <!-- ── Notifications Panel ── -->
+                <div id="panel-notifications" class="settings-panel" style="display:none;">
+
+                    <!-- Alert Channels -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Alert Channels</h2>
+                            <p>Choose how you want to receive notifications</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Email Notifications</div>
+                                    <div class="privacy-desc">Receive alerts and summaries via email</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">In-App Notifications</div>
+                                    <div class="privacy-desc">Show alerts inside the RotaFleet dashboard</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">SMS Notifications</div>
+                                    <div class="privacy-desc">Send critical alerts to your registered phone number</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Push Notifications</div>
+                                    <div class="privacy-desc">Browser push notifications when the tab is in background</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Types -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Alert Types</h2>
+                            <p>Select which events trigger a notification</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Low Fuel Warning</div>
+                                    <div class="privacy-desc">Alert when vehicle fuel drops below threshold</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">License Expiry Reminder</div>
+                                    <div class="privacy-desc">Notify 30 days before a driver license expires</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">STNK & KIR Renewal</div>
+                                    <div class="privacy-desc">Remind before vehicle registration documents expire</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Scheduled Service Due</div>
+                                    <div class="privacy-desc">Alert when a vehicle is approaching its service mileage</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Vehicle Offline Alert</div>
+                                    <div class="privacy-desc">Notify when a vehicle goes offline unexpectedly</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Daily Summary Report</div>
+                                    <div class="privacy-desc">Receive a daily fleet summary every morning at 07:00</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thresholds -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Alert Thresholds</h2>
+                            <p>Set numeric thresholds that trigger warnings</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label>Low Fuel Threshold (%)</label>
+                                    <input type="number" value="20" min="5" max="50">
+                                </div>
+                                <div class="form-field">
+                                    <label>License Expiry Reminder (days)</label>
+                                    <input type="number" value="30" min="7" max="90">
+                                </div>
+                                <div class="form-field">
+                                    <label>Service Due Reminder (km before)</label>
+                                    <input type="number" value="500" min="100" max="2000">
+                                </div>
+                                <div class="form-field">
+                                    <label>Offline Alert Delay (minutes)</label>
+                                    <input type="number" value="15" min="5" max="120">
+                                </div>
+                            </div>
+                            <button class="btn-save">Save Thresholds</button>
+                        </div>
+                    </div>
+
+                </div><!-- /#panel-notifications -->
+
+                <!-- ── Security Panel ── -->
+                <div id="panel-security" class="settings-panel" style="display:none;">
+
+                    <!-- Change Password -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Change Password</h2>
+                            <p>Update your account password regularly to stay secure</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-field full-width">
+                                    <label>Current Password</label>
+                                    <input type="password" placeholder="Enter current password">
+                                </div>
+                                <div class="form-field">
+                                    <label>New Password</label>
+                                    <input type="password" placeholder="Enter new password">
+                                </div>
+                                <div class="form-field">
+                                    <label>Confirm New Password</label>
+                                    <input type="password" placeholder="Repeat new password">
+                                </div>
+                            </div>
+                            <button class="btn-save">Update Password</button>
+                        </div>
+                    </div>
+
+                    <!-- Two-Factor Authentication -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Two-Factor Authentication</h2>
+                            <p>Add an extra layer of protection to your account</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Enable 2FA</div>
+                                    <div class="privacy-desc">Require a verification code each time you sign in</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">Authenticator App</div>
+                                    <div class="privacy-desc">Use Google Authenticator or Authy to generate codes</div>
+                                </div>
+                                <button class="btn-secondary" onclick="alert('Setup authenticator flow coming soon')">Set Up</button>
+                            </div>
+                            <div class="privacy-row">
+                                <div class="privacy-info">
+                                    <div class="privacy-title">SMS Verification</div>
+                                    <div class="privacy-desc">Send a one-time code to +62 812 *** *** 91</div>
+                                </div>
+                                <button class="btn-secondary" onclick="alert('SMS verification flow coming soon')">Configure</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Sessions -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Active Sessions</h2>
+                            <p>Devices currently signed in to your account</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="session-list">
+                                <div class="session-item current">
+                                    <div class="session-icon">
+                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="16" height="11" rx="1.5"/><path d="M6 17h8M10 14v3"/></svg>
+                                    </div>
+                                    <div class="session-info">
+                                        <div class="session-device">Windows PC — Chrome 120</div>
+                                        <div class="session-meta">Jakarta, Indonesia · Active now <span class="session-current-badge">Current</span></div>
+                                    </div>
+                                </div>
+                                <div class="session-item">
+                                    <div class="session-icon">
+                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="1" width="8" height="14" rx="1.5"/><path d="M9 13h2"/></svg>
+                                    </div>
+                                    <div class="session-info">
+                                        <div class="session-device">iPhone 14 — Safari</div>
+                                        <div class="session-meta">Jakarta, Indonesia · 2 hours ago</div>
+                                    </div>
+                                    <button class="btn-revoke" onclick="this.closest('.session-item').remove()">Revoke</button>
+                                </div>
+                                <div class="session-item">
+                                    <div class="session-icon">
+                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="16" height="11" rx="1.5"/><path d="M6 17h8M10 14v3"/></svg>
+                                    </div>
+                                    <div class="session-info">
+                                        <div class="session-device">MacBook Pro — Firefox 121</div>
+                                        <div class="session-meta">Surabaya, Indonesia · 1 day ago</div>
+                                    </div>
+                                    <button class="btn-revoke" onclick="this.closest('.session-item').remove()">Revoke</button>
+                                </div>
+                            </div>
+                            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-light);">
+                                <button class="btn-danger-outline" onclick="if(confirm('Sign out all other sessions?')) document.querySelectorAll('.session-item:not(.current) .btn-revoke').forEach(b=>b.click())">Sign Out All Other Sessions</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /#panel-security -->
+
+                <!-- ── Integrations Panel ── -->
+                <div id="panel-integrations" class="settings-panel" style="display:none;">
+
+                    <!-- Connected Apps -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Connected Applications</h2>
+                            <p>Third-party apps that have access to your RotaFleet data</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="integration-list">
+                                <div class="integration-item">
+                                    <div class="integration-logo" style="background:#EA4335;">G</div>
+                                    <div class="integration-info">
+                                        <div class="integration-name">Google Workspace</div>
+                                        <div class="integration-desc">Calendar sync and Google Sheets export</div>
+                                    </div>
+                                    <span class="integration-badge connected">Connected</span>
+                                    <button class="btn-secondary" onclick="alert('Manage Google Workspace integration')">Manage</button>
+                                </div>
+                                <div class="integration-item">
+                                    <div class="integration-logo" style="background:#0078D4;">S</div>
+                                    <div class="integration-info">
+                                        <div class="integration-name">Microsoft Teams</div>
+                                        <div class="integration-desc">Send fleet alerts directly to Teams channels</div>
+                                    </div>
+                                    <span class="integration-badge connected">Connected</span>
+                                    <button class="btn-secondary" onclick="alert('Manage Microsoft Teams integration')">Manage</button>
+                                </div>
+                                <div class="integration-item">
+                                    <div class="integration-logo" style="background:#4A154B;">Sl</div>
+                                    <div class="integration-info">
+                                        <div class="integration-name">Slack</div>
+                                        <div class="integration-desc">Receive operational alerts in your Slack workspace</div>
+                                    </div>
+                                    <span class="integration-badge">Not connected</span>
+                                    <button class="btn-connect" onclick="alert('Connect Slack integration')">Connect</button>
+                                </div>
+                                <div class="integration-item">
+                                    <div class="integration-logo" style="background:#FF6B35;">Z</div>
+                                    <div class="integration-info">
+                                        <div class="integration-name">Zapier</div>
+                                        <div class="integration-desc">Automate workflows with 5,000+ apps</div>
+                                    </div>
+                                    <span class="integration-badge">Not connected</span>
+                                    <button class="btn-connect" onclick="alert('Connect Zapier integration')">Connect</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- API Access -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>API Access</h2>
+                            <p>Manage API keys to connect your own applications</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="api-key-row">
+                                <div class="api-key-info">
+                                    <div class="api-key-label">Production API Key</div>
+                                    <div class="api-key-value" id="apiKeyVal">rf_live_••••••••••••••••••••••••••••••••</div>
+                                </div>
+                                <div class="api-key-actions">
+                                    <button class="btn-secondary" onclick="toggleApiKey()">Show</button>
+                                    <button class="btn-secondary" onclick="alert('API key copied!')">Copy</button>
+                                    <button class="btn-danger-outline" onclick="alert('API key regenerated!')">Regenerate</button>
+                                </div>
+                            </div>
+                            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;">
+                                <div>
+                                    <div style="font-size:13px;font-weight:600;">Webhook URL</div>
+                                    <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">POST events to your endpoint in real-time</div>
+                                </div>
+                                <button class="btn-save" onclick="alert('Webhook configured!')">Configure Webhook</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /#panel-integrations -->
+
+                <!-- ── Billing Panel ── -->
+                <div id="panel-billing" class="settings-panel" style="display:none;">
+
+                    <!-- Current Plan -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Current Plan</h2>
+                            <p>Your active subscription and usage</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="plan-card">
+                                <div class="plan-badge">Pro Plan</div>
+                                <div class="plan-price">$149 <span class="plan-period">/ month</span></div>
+                                <div class="plan-desc">Up to 200 vehicles · Unlimited drivers · Priority support</div>
+                                <div class="plan-usage">
+                                    <div class="usage-row">
+                                        <span>Vehicles</span>
+                                        <span>142 / 200</span>
+                                    </div>
+                                    <div class="usage-bar-bg"><div class="usage-bar-fill" style="width:71%;background:var(--primary);"></div></div>
+                                    <div class="usage-row" style="margin-top:12px;">
+                                        <span>Drivers</span>
+                                        <span>138 / Unlimited</span>
+                                    </div>
+                                    <div class="usage-bar-bg"><div class="usage-bar-fill" style="width:40%;background:var(--success);"></div></div>
+                                </div>
+                                <div style="margin-top:20px;display:flex;gap:12px;">
+                                    <button class="btn-save">Upgrade Plan</button>
+                                    <button class="btn-secondary">View All Plans</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Payment Method</h2>
+                            <p>Manage your billing payment details</p>
+                        </div>
+                        <div class="section-body">
+                            <div class="payment-card">
+                                <div class="payment-card-icon">
+                                    <svg width="32" height="24" viewBox="0 0 32 24" fill="none"><rect width="32" height="24" rx="4" fill="#1A1F71"/><path d="M13 15.5L14.5 8.5H17L15.5 15.5H13ZM22.3 8.7C21.8 8.5 21 8.3 20 8.3C17.9 8.3 16.4 9.4 16.4 10.9C16.4 12 17.4 12.6 18.2 13C19 13.4 19.3 13.7 19.3 14.1C19.3 14.7 18.6 15 17.9 15C16.9 15 16.4 14.9 15.5 14.5L15.1 14.3L14.7 16.4C15.3 16.7 16.4 16.9 17.5 16.9C19.8 16.9 21.2 15.8 21.2 14.2C21.2 13.3 20.6 12.6 19.4 12.1C18.7 11.7 18.3 11.5 18.3 11.1C18.3 10.7 18.7 10.3 19.6 10.3C20.3 10.3 20.9 10.5 21.3 10.7L21.6 10.8L22 8.8L22.3 8.7ZM26.5 8.5H24.8C24.3 8.5 23.9 8.6 23.7 9.1L20.7 15.5H23L23.5 14.1H26.3L26.6 15.5H28.7L26.5 8.5ZM24.1 12.6L25.1 10L25.6 12.6H24.1Z" fill="white"/></svg>
+                                </div>
+                                <div class="payment-card-info">
+                                    <div class="payment-card-name">Visa ending in 4242</div>
+                                    <div class="payment-card-exp">Expires 08 / 2027</div>
+                                </div>
+                                <span class="integration-badge connected">Default</span>
+                                <button class="btn-secondary">Update</button>
+                            </div>
+                            <button class="btn-connect" style="margin-top:14px;" onclick="alert('Add new payment method')">+ Add Payment Method</button>
+                        </div>
+                    </div>
+
+                    <!-- Billing History -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <h2>Billing History</h2>
+                            <p>Past invoices and payments</p>
+                        </div>
+                        <div class="section-body" style="padding:0;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>INV-2026-010</td>
+                                        <td>01 Oct 2026</td>
+                                        <td>$149.00</td>
+                                        <td><span class="status-badge status-active">Paid</span></td>
+                                        <td><a href="#" class="link-plain">Download</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>INV-2026-009</td>
+                                        <td>01 Sep 2026</td>
+                                        <td>$149.00</td>
+                                        <td><span class="status-badge status-active">Paid</span></td>
+                                        <td><a href="#" class="link-plain">Download</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>INV-2026-008</td>
+                                        <td>01 Aug 2026</td>
+                                        <td>$149.00</td>
+                                        <td><span class="status-badge status-active">Paid</span></td>
+                                        <td><a href="#" class="link-plain">Download</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>INV-2026-007</td>
+                                        <td>01 Jul 2026</td>
+                                        <td>$149.00</td>
+                                        <td><span class="status-badge status-active">Paid</span></td>
+                                        <td><a href="#" class="link-plain">Download</a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div><!-- /#panel-billing -->
+
+            </div><!-- /.settings-content -->
+        </div><!-- /.settings-layout -->
+    </main>
+
+    <script>
+        // ── Settings nav panel switcher ──
+        function showPanel(panelId, btn) {
+            // hide all panels
+            document.querySelectorAll('.settings-panel').forEach(p => p.style.display = 'none');
+            // deactivate all nav items
+            document.querySelectorAll('.settings-nav-item').forEach(b => b.classList.remove('active'));
+            // show target panel
+            document.getElementById('panel-' + panelId).style.display = 'flex';
+            document.getElementById('panel-' + panelId).style.flexDirection = 'column';
+            document.getElementById('panel-' + panelId).style.gap = '20px';
+            // activate nav button
+            btn.classList.add('active');
+        }
+
+        // ── Toggle group (theme / unit) ──
+        function setToggle(group, value) {
+            if (group === 'theme') {
+                document.getElementById('theme-light').classList.toggle('active', value === 'light');
+                document.getElementById('theme-dark').classList.toggle('active', value === 'dark');
+            } else if (group === 'unit') {
+                document.getElementById('unit-km').classList.toggle('active', value === 'km');
+                document.getElementById('unit-miles').classList.toggle('active', value === 'miles');
+            }
+        }
+
+        // ── Toggle API Key visibility ──
+        let apiKeyVisible = false;
+        function toggleApiKey() {
+            apiKeyVisible = !apiKeyVisible;
+            const el = document.getElementById('apiKeyVal');
+            const btn = el.closest('.api-key-row').querySelector('.btn-secondary');
+            el.textContent = apiKeyVisible
+                ? 'rf_live_a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6'
+                : 'rf_live_••••••••••••••••••••••••••••••••';
+            btn.textContent = apiKeyVisible ? 'Hide' : 'Show';
+        }
+        const generalPanel = document.getElementById('panel-general');
+        generalPanel.style.display = 'flex';
+        generalPanel.style.flexDirection = 'column';
+        generalPanel.style.gap = '20px';
+    </script>
+
+</body>
+</html>

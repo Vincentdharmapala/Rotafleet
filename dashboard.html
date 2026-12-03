@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Overview - RotaFleet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-page">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="8" fill="#4169E1"/>
+                    <path d="M12 10h8v3h-8V10zm-2 5h12v7H10v-7z" fill="white"/>
+                </svg>
+                <span>RotaFleet</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="2" y="2" width="7" height="7" rx="1"/>
+                    <rect x="11" y="2" width="7" height="7" rx="1"/>
+                    <rect x="11" y="11" width="7" height="7" rx="1"/>
+                    <rect x="2" y="11" width="7" height="7" rx="1"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="live-tracking.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="10" cy="10" r="3"/>
+                    <path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07l-1.41 1.41M7.34 13.66l-1.41 1.41m9.14 0l-1.41-1.41M7.34 6.34L5.93 4.93"/>
+                </svg>
+                Live Tracking
+            </a>
+            <a href="vehicles.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="2" y="6" width="16" height="10" rx="2"/><path d="M5 6V5a2 2 0 014 0v1m2 0V5a2 2 0 014 0v1"/>
+                </svg>
+                Vehicles
+            </a>
+            <a href="drivers.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="10" cy="7" r="3"/>
+                    <path d="M4 18v-1a6 6 0 0112 0v1"/>
+                </svg>
+                Drivers
+            </a>
+            <a href="reports.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="2" y="4" width="16" height="12" rx="2"/>
+                    <path d="M2 8h16M6 12h4"/>
+                </svg>
+                Reports & Analytics
+            </a>
+            <a href="settings.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="10" cy="10" r="3"/><path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07-1.41 1.41M7.34 13.66l-1.41 1.41m9.14 0-1.41-1.41M7.34 6.34 5.93 4.93"/>
+                </svg>
+                Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">JD</div>
+                <div class="user-info">
+                    <div class="user-name">John Doe</div>
+                    <div class="user-role">Operations Manager</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div class="page-title-section">
+                <h1>Dashboard Overview</h1>
+                <p class="page-subtitle">Daily fleet operations · Fictional demo data</p>
+            </div>
+            <div class="header-actions">
+                <div class="date-picker">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="4" width="14" height="14" rx="2"/>
+                        <path d="M3 8h14M7 2v4m6-4v4"/>
+                    </svg>
+                    09-15 Oct 2026
+                </div>
+                <button class="btn-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="10" cy="4" r="2"/>
+                        <circle cx="10" cy="10" r="2"/>
+                        <circle cx="10" cy="16" r="2"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Total Vehicles</span>
+                    <svg class="stat-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#999" stroke-width="1.5">
+                        <rect x="2" y="6" width="16" height="10" rx="2"/>
+                        <circle cx="6" cy="16" r="2"/>
+                        <circle cx="14" cy="16" r="2"/>
+                    </svg>
+                </div>
+                <div class="stat-value">142</div>
+                <div class="stat-change positive">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M6 2v8M2 6l4-4 4 4" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    +5.2%
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Active Fleet</span>
+                    <svg class="stat-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#999" stroke-width="1.5">
+                        <path d="M2 10h16M10 2l6 8-6 8-6-8z"/>
+                    </svg>
+                </div>
+                <div class="stat-value">118</div>
+                <div class="stat-change positive">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M6 2v8M2 6l4-4 4 4" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    +2.1%
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Avg. Fuel Efficiency</span>
+                    <svg class="stat-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#999" stroke-width="1.5">
+                        <path d="M6 2v16M6 6h4v8a2 2 0 01-2 2 2 2 0 01-2-2V6zm10 2l-4 4 4 4"/>
+                    </svg>
+                </div>
+                <div class="stat-value">8.4 <span class="stat-unit">km/L</span></div>
+                <div class="stat-change negative">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M6 10V2M2 6l4 4 4-4" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    -0.8%
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Driver Score</span>
+                    <svg class="stat-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#999" stroke-width="1.5">
+                        <path d="M10 2l2.5 5 5.5.7-4 3.9 1 5.4-5-2.6-5 2.6 1-5.4-4-3.9 5.5-.7z"/>
+                    </svg>
+                </div>
+                <div class="stat-value">92<span class="stat-unit">%</span></div>
+                <div class="stat-change positive">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M6 2v8M2 6l4-4 4 4" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    +1.4%
+                </div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="content-main">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Fleet Status</h2>
+                        <button class="btn-filter">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M2 4h12M4 8h8M6 12h4"/>
+                            </svg>
+                            Filter
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="fleetChart"></canvas>
+                        </div>
+                        <div class="chart-footer">
+                            <span class="chart-label">Total vehicles</span>
+                            <span class="chart-value">142</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Distance Trends</h2>
+                        <button class="btn-export">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M8 2v8m0 0l3-3m-3 3l-3-3M2 14h12"/>
+                            </svg>
+                            Export
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="trend-stat">
+                            <span class="trend-label">Total Distance (km)</span>
+                            <span class="trend-change positive">
+                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                    <path d="M6 2v8M2 6l4-4 4 4" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                                +12%
+                            </span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="distanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-sidebar">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Operational Alerts</h2>
+                        <a href="#" class="view-all-link">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="alerts-list">
+                            <div class="alert-item alert-critical">
+                                <div class="alert-icon">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M10 2l8 14H2L10 2zm0 5v4m0 2v2"/>
+                                    </svg>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Vehicle #TRK-9921: Low Fuel</div>
+                                    <div class="alert-details">Jakarta Port · 12% remaining</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item alert-warning">
+                                <div class="alert-icon">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M10 2l8 14H2L10 2zm0 5v4m0 2v2"/>
+                                    </svg>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Driver license · M. Ali</div>
+                                    <div class="alert-details">Expires 18 Oct 2026 · Due in 3 days</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item alert-critical">
+                                <div class="alert-icon">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M10 2l8 14H2L10 2zm0 5v4m0 2v2"/>
+                                    </svg>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-title">STNK renewal · TRK-8842</div>
+                                    <div class="alert-details">Expires 01 Nov 2026 · Due in 17 days</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item alert-info">
+                                <div class="alert-icon">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                        <circle cx="10" cy="10" r="8"/>
+                                        <path d="M10 6v4m0 2v2"/>
+                                    </svg>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-title">KIR inspection · TRK-7710</div>
+                                    <div class="alert-details">Due 20 Oct 2026 · Book an inspection</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item alert-info">
+                                <div class="alert-icon">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                        <circle cx="10" cy="10" r="8"/>
+                                        <path d="M10 6v4m0 2v2"/>
+                                    </svg>
+                                </div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Scheduled service · TRK-9921</div>
+                                    <div class="alert-details">Due 17 Oct 2026 · 40,000 km service</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Driver Scoreboard</h2>
+                        <a href="#" class="view-all-link">Ranking</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="scoreboard-list">
+                            <div class="scoreboard-item">
+                                <div class="scoreboard-rank">1</div>
+                                <div class="scoreboard-info">
+                                    <div class="scoreboard-name">M. Ali</div>
+                                </div>
+                                <div class="scoreboard-score">99%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>

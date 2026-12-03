@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drivers - RotaFleet</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* ── Page-specific styles ── */
+        .btn-add {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.2s;
+        }
+        .btn-add:hover { background: var(--primary-dark); }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .mini-stat {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        .mini-stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .mini-stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .mini-stat-value.green { color: var(--success); }
+        .mini-stat-value.gray  { color: var(--text-muted); }
+        .mini-stat-value.red   { color: var(--danger); }
+
+        /* Filter bar */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+        .search-input-wrap svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: var(--text-muted);
+        }
+        .search-input-wrap input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: var(--font);
+            color: var(--text-primary);
+            background: var(--bg-white);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-input-wrap input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(65,105,225,0.1);
+        }
+        .search-input-wrap input::placeholder { color: var(--text-muted); }
+        .filter-select {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: var(--font);
+            color: var(--text-primary);
+            background: var(--bg-white);
+            outline: none;
+            cursor: pointer;
+        }
+        .filter-select:focus { border-color: var(--primary); }
+
+        /* Table */
+        .table-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table thead tr { background: #F9FAFB; }
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        .data-table td {
+            padding: 14px 16px;
+            font-size: 14px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover td { background: #FAFAFA; }
+
+        /* Driver cell */
+        .driver-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .driver-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(65,105,225,0.12);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .driver-name { font-weight: 600; }
+
+        /* Status badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+        .badge-on-duty  { background: #DCFCE7; color: #16A34A; }
+        .badge-on-duty::before  { background: #16A34A; }
+        .badge-off-duty { background: #F3F4F6; color: #6B7280; }
+        .badge-off-duty::before { background: #6B7280; }
+
+        /* Score badge */
+        .score-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .score-green  { background: #DCFCE7; color: #16A34A; }
+        .score-yellow { background: #FEF9C3; color: #CA8A04; }
+        .score-red    { background: #FEE2E2; color: #DC2626; }
+
+        /* License expiry */
+        .expiry-soon { color: var(--danger); font-weight: 600; }
+
+        /* Action button */
+        .btn-view {
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-white);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--primary);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn-view:hover {
+            background: rgba(65,105,225,0.06);
+            border-color: var(--primary);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-light);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .pagination-controls { display: flex; align-items: center; gap: 6px; }
+        .btn-page {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-white);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.15s;
+        }
+        .btn-page:hover { background: var(--bg-page); }
+        .btn-page:disabled { opacity: 0.4; cursor: not-allowed; }
+        .page-indicator {
+            padding: 6px 12px;
+            border: 1px solid var(--primary);
+            border-radius: var(--radius-sm);
+            background: rgba(65,105,225,0.08);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-row { grid-template-columns: repeat(2,1fr); }
+        }
+    </style>
+</head>
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="#4169E1"/>
+                    <path d="M12 10h8v3h-8V10zm-2 5h12v7H10v-7z" fill="white"/>
+                </svg>
+                <span>RotaFleet</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="11" y="11" width="7" height="7" rx="1"/><rect x="2" y="11" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+            <a href="live-tracking.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><circle cx="10" cy="10" r="7" stroke-dasharray="3 2"/></svg>
+                Live Tracking
+            </a>
+            <a href="vehicles.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="16" height="10" rx="2"/><path d="M5 6V5a2 2 0 014 0v1m2 0V5a2 2 0 014 0v1"/></svg>
+                Vehicles
+            </a>
+            <a href="drivers.html" class="nav-item active">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 18v-1a6 6 0 0112 0v1"/></svg>
+                Drivers
+            </a>
+            <a href="reports.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M2 8h16M6 12h4"/></svg>
+                Reports & Analytics
+            </a>
+            <a href="settings.html" class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><path d="M10 2v2m0 12v2M2 10h2m12 0h2m-2.93-5.07-1.41 1.41M7.34 13.66l-1.41 1.41m9.14 0-1.41-1.41M7.34 6.34 5.93 4.93"/></svg>
+                Settings
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">JD</div>
+                <div class="user-info">
+                    <div class="user-name">John Doe</div>
+                    <div class="user-role">Operations Manager</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div class="page-title-section">
+                <h1>Drivers</h1>
+                <p class="page-subtitle">Driver roster and performance</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-add">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M2 8h12"/></svg>
+                    Add Driver
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="mini-stat">
+                <div class="mini-stat-label">Total Drivers</div>
+                <div class="mini-stat-value">138</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-label">On Duty</div>
+                <div class="mini-stat-value green">118</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-label">Off Duty</div>
+                <div class="mini-stat-value gray">15</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-label">License Expiring</div>
+                <div class="mini-stat-value red">5</div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="search-input-wrap">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="6.5" cy="6.5" r="4.5"/><path d="M11 11l3 3"/>
+                </svg>
+                <input type="text" placeholder="Search by name or ID...">
+            </div>
+            <select class="filter-select">
+                <option>All Status</option>
+                <option>On Duty</option>
+                <option>Off Duty</option>
+            </select>
+            <select class="filter-select">
+                <option>All Scores</option>
+                <option>Above 90%</option>
+                <option>70–90%</option>
+                <option>Below 70%</option>
+            </select>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>ID</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                        <th>Assigned Vehicle</th>
+                        <th>License Expiry</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="driver-cell">
+                                <div class="driver-avatar">MA</div>
+                                <span class="driver-name">M. Ali</span>
+                            </div>
+                        </td>
+                        <td>DRV-001</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-green">99%</span></td>
+                        <td>TRK-0063</td>
+                        <td><span class="expiry-soon">18 Oct 2026</span></td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="driver-cell">
+                                <div class="driver-avatar">BS</div>
+                                <span class="driver-name">Budi Santoso</span>
+                            </div>
+                        </td>
+                        <td>DRV-002</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-green">95%</span></td>
+                        <td>TRK-8842</td>
+                        <td>15 Mar 2027</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="driver-cell">
+                                <div class="driver-avatar">AF</div>
+                                <span class="driver-name">Ahmad Fauzi</span>
+                            </div>
+                        </td>
+                        <td>DRV-003</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-yellow">72%</span></td>
+                        <td>TRK-9921</td>
+                        <td>22 Jan 2027</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="driver-cell">
+                                <div class="driver-avatar">CW</div>
+                                <span class="driver-name">Chandra Wijaya</span>
+                            </div>
+                        </td>
+                        <td>DRV-004</td>
+                        <td><span class="badge badge-off-duty">Off Duty</span></td>
+                        <td><span class="score-badge score-green">88%</span></td>
+                        <td>TRK-7710</td>
+                        <td>10 Dec 2026</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="driver-cell">
+                                <div class="driver-avatar">DP</div>
+                                <span class="driver-name">Dimas Prayoga</span>
+                            </div>
+                        </td>
+                        <td>DRV-005</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-green">91%</span></td>
+                        <td>TRK-6604</td>
+                        <td>05 Apr 2027</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="driver-cell">
+                                <div class="driver-avatar">EP</div>
+                                <span class="driver-name">Eko Prasetyo</span>
+                            </div>
+                        </td>
+                        <td>DRV-006</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-green">85%</span></td>
+                        <td>TRK-5531</td>
+                        <td>28 Feb 2027</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="driver-cell">
+                                <div class="driver-avatar">FN</div>
+                                <span class="driver-name">Fajar Nugroho</span>
+                            </div>
+                        </td>
+                        <td>DRV-007</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-red">67%</span></td>
+                        <td>TRK-4418</td>
+                        <td>30 Nov 2026</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="driver-cell">
+                                <div class="driver-avatar">GR</div>
+                                <span class="driver-name">Gilang Ramadhan</span>
+                            </div>
+                        </td>
+                        <td>DRV-008</td>
+                        <td><span class="badge badge-off-duty">Off Duty</span></td>
+                        <td><span class="score-badge score-green">93%</span></td>
+                        <td>TRK-3302</td>
+                        <td>14 Jun 2027</td>
+                        <td><button class="btn-view">View</button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <span>Showing 1–8 of 138 drivers</span>
+                <div class="pagination-controls">
+                    <button class="btn-page" disabled>
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11L5 7l4-4"/></svg>
+                        Prev
+                    </button>
+                    <span class="page-indicator">1</span>
+                    <button class="btn-page">
+                        Next
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3l4 4-4 4"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>
