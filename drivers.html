@@ -255,9 +255,167 @@
         @media (max-width: 1100px) {
             .stats-row { grid-template-columns: repeat(2,1fr); }
         }
+
+        /* Modal overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: modalIn 0.2s ease;
+        }
+        @keyframes modalIn {
+            from { transform: translateY(16px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .modal-title { font-size: 16px; font-weight: 700; }
+        .modal-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+        .modal-close {
+            width: 32px; height: 32px;
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            background: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-secondary); font-size: 18px; line-height: 1;
+        }
+        .modal-close:hover { background: var(--bg-page); }
+        .modal-body { padding: 24px; }
+        .detail-section { margin-bottom: 24px; }
+        .detail-section-title {
+            font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            color: var(--text-muted); margin-bottom: 12px;
+        }
+        .detail-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .detail-box {
+            background: var(--bg-page);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+        }
+        .detail-box-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+        .detail-box-value { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+
+        /* Score bar */
+        .score-bar-track {
+            height: 8px; background: var(--border);
+            border-radius: 4px; overflow: hidden; margin-top: 6px;
+        }
+        .score-bar-fill { height: 100%; border-radius: 4px; }
+
+        .modal-footer {
+            padding: 16px 24px; border-top: 1px solid var(--border-light);
+            display: flex; gap: 10px; justify-content: flex-end;
+        }
+        .btn-modal-secondary {
+            padding: 9px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            background: var(--bg-white); font-size: 14px; font-weight: 500;
+            color: var(--text-secondary); cursor: pointer; font-family: var(--font);
+        }
+        .btn-modal-primary {
+            padding: 9px 18px; border: none; border-radius: var(--radius-sm);
+            background: var(--primary); color: white;
+            font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font);
+        }
+        .btn-modal-primary:hover { background: var(--primary-dark); }
+
+        /* Driver avatar large */
+        .modal-driver-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: rgba(65,105,225,0.12); color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; font-weight: 700; flex-shrink: 0;
+        }
     </style>
 </head>
 <body class="dashboard-page">
+
+    <!-- ══ DRIVER DETAIL MODAL ══ -->
+    <div class="modal-overlay" id="driverModal" onclick="if(event.target===this)closeModal()">
+        <div class="modal">
+            <div class="modal-header">
+                <div style="display:flex;align-items:center;gap:14px;">
+                    <div class="modal-driver-avatar" id="modalAvatar"></div>
+                    <div>
+                        <div class="modal-title" id="modalName"></div>
+                        <div class="modal-subtitle" id="modalIdStatus"></div>
+                    </div>
+                </div>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+
+                <div class="detail-section">
+                    <div class="detail-section-title">Driver Information</div>
+                    <div class="detail-grid-2">
+                        <div class="detail-box">
+                            <div class="detail-box-label">Driver ID</div>
+                            <div class="detail-box-value" id="modalDrvId"></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">Status</div>
+                            <div class="detail-box-value" id="modalStatus"></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">Assigned Vehicle</div>
+                            <div class="detail-box-value" id="modalVehicle"></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">License Expiry</div>
+                            <div class="detail-box-value" id="modalExpiry"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section" style="margin-bottom:0;">
+                    <div class="detail-section-title">Performance Score</div>
+                    <div class="detail-box" style="grid-column:1/-1;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                            <div class="detail-box-label" style="margin:0;">Driver Score</div>
+                            <span style="font-size:18px;font-weight:800;" id="modalScore"></span>
+                        </div>
+                        <div class="score-bar-track">
+                            <div class="score-bar-fill" id="modalScoreBar"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--text-muted);">
+                            <span>0%</span><span>50%</span><span>100%</span>
+                        </div>
+                    </div>
+                    <div class="detail-grid-2" style="margin-top:12px;">
+                        <div class="detail-box">
+                            <div class="detail-box-label">Total Trips</div>
+                            <div class="detail-box-value" id="modalTrips"></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">Total Distance</div>
+                            <div class="detail-box-value" id="modalDistance"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-secondary" onclick="closeModal()">Close</button>
+                <button class="btn-modal-primary">Edit Driver</button>
+            </div>
+        </div>
+    </div>
 
     <aside class="sidebar">
         <div class="sidebar-header">
@@ -377,24 +535,78 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>
-                            <div class="driver-cell">
-                                <div class="driver-avatar">MA</div>
-                                <span class="driver-name">M. Ali</span>
-                            </div>
-                        </td>
+                        <td><div class="driver-cell"><div class="driver-avatar">MA</div><span class="driver-name">M. Ali</span></div></td>
                         <td>DRV-001</td>
                         <td><span class="badge badge-on-duty">On Duty</span></td>
                         <td><span class="score-badge score-green">99%</span></td>
                         <td>TRK-0063</td>
                         <td><span class="expiry-soon">18 Oct 2026</span></td>
-                        <td><button class="btn-view">View</button></td>
+                        <td><button class="btn-view" onclick="openDriverModal('DRV-001')">View</button></td>
                     </tr>
                     <tr>
-                        <td>
-                            <div class="driver-cell">
-                                <div class="driver-avatar">BS</div>
-                                <span class="driver-name">Budi Santoso</span>
+                        <td><div class="driver-cell"><div class="driver-avatar">BS</div><span class="driver-name">Budi Santoso</span></div></td>
+                        <td>DRV-002</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-green">95%</span></td>
+                        <td>TRK-8842</td>
+                        <td>15 Mar 2027</td>
+                        <td><button class="btn-view" onclick="openDriverModal('DRV-002')">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><div class="driver-cell"><div class="driver-avatar">AF</div><span class="driver-name">Ahmad Fauzi</span></div></td>
+                        <td>DRV-003</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-yellow">72%</span></td>
+                        <td>TRK-9921</td>
+                        <td>22 Jan 2027</td>
+                        <td><button class="btn-view" onclick="openDriverModal('DRV-003')">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><div class="driver-cell"><div class="driver-avatar">CW</div><span class="driver-name">Chandra Wijaya</span></div></td>
+                        <td>DRV-004</td>
+                        <td><span class="badge badge-off-duty">Off Duty</span></td>
+                        <td><span class="score-badge score-green">88%</span></td>
+                        <td>TRK-7710</td>
+                        <td>10 Dec 2026</td>
+                        <td><button class="btn-view" onclick="openDriverModal('DRV-004')">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><div class="driver-cell"><div class="driver-avatar">DP</div><span class="driver-name">Dimas Prayoga</span></div></td>
+                        <td>DRV-005</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-green">91%</span></td>
+                        <td>TRK-6604</td>
+                        <td>05 Apr 2027</td>
+                        <td><button class="btn-view" onclick="openDriverModal('DRV-005')">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><div class="driver-cell"><div class="driver-avatar">EP</div><span class="driver-name">Eko Prasetyo</span></div></td>
+                        <td>DRV-006</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-green">85%</span></td>
+                        <td>TRK-5531</td>
+                        <td>28 Feb 2027</td>
+                        <td><button class="btn-view" onclick="openDriverModal('DRV-006')">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><div class="driver-cell"><div class="driver-avatar">FN</div><span class="driver-name">Fajar Nugroho</span></div></td>
+                        <td>DRV-007</td>
+                        <td><span class="badge badge-on-duty">On Duty</span></td>
+                        <td><span class="score-badge score-red">67%</span></td>
+                        <td>TRK-4418</td>
+                        <td>30 Nov 2026</td>
+                        <td><button class="btn-view" onclick="openDriverModal('DRV-007')">View</button></td>
+                    </tr>
+                    <tr>
+                        <td><div class="driver-cell"><div class="driver-avatar">GR</div><span class="driver-name">Gilang Ramadhan</span></div></td>
+                        <td>DRV-008</td>
+                        <td><span class="badge badge-off-duty">Off Duty</span></td>
+                        <td><span class="score-badge score-green">93%</span></td>
+                        <td>TRK-3302</td>
+                        <td>14 Jun 2027</td>
+                        <td><button class="btn-view" onclick="openDriverModal('DRV-008')">View</button></td>
+                    </tr>
+                </tbody>
                             </div>
                         </td>
                         <td>DRV-002</td>
@@ -402,13 +614,10 @@
                         <td><span class="score-badge score-green">95%</span></td>
                         <td>TRK-8842</td>
                         <td>15 Mar 2027</td>
-                        <td><button class="btn-view">View</button></td>
+                        <td><button class="btn-view" onclick="openDriverModal('DRV-002')">View</button></td>
                     </tr>
                     <tr>
-                        <td>
-                            <div class="driver-cell">
-                                <div class="driver-avatar">AF</div>
-                                <span class="driver-name">Ahmad Fauzi</span>
+                        <td><div class="driver-cell"><div class="driver-avatar">AF</div><span class="driver-name">Ahmad Fauzi</span></div></td>
                             </div>
                         </td>
                         <td>DRV-003</td>
@@ -508,6 +717,54 @@
             </div>
         </div>
     </main>
+
+    <script>
+        const driverData = [
+            { id:'DRV-001', name:'M. Ali',          initials:'MA', status:'On Duty',  statusClass:'badge-on-duty',  score:99, vehicle:'TRK-0063', expiry:'18 Oct 2026', expirySoon:true,  trips:312, distance:'24,180 km' },
+            { id:'DRV-002', name:'Budi Santoso',    initials:'BS', status:'On Duty',  statusClass:'badge-on-duty',  score:95, vehicle:'TRK-8842', expiry:'15 Mar 2027', expirySoon:false, trips:287, distance:'19,540 km' },
+            { id:'DRV-003', name:'Ahmad Fauzi',     initials:'AF', status:'On Duty',  statusClass:'badge-on-duty',  score:72, vehicle:'TRK-9921', expiry:'22 Jan 2027', expirySoon:false, trips:198, distance:'15,320 km' },
+            { id:'DRV-004', name:'Chandra Wijaya',  initials:'CW', status:'Off Duty', statusClass:'badge-off-duty', score:88, vehicle:'TRK-7710', expiry:'10 Dec 2026', expirySoon:false, trips:241, distance:'18,760 km' },
+            { id:'DRV-005', name:'Dimas Prayoga',   initials:'DP', status:'On Duty',  statusClass:'badge-on-duty',  score:91, vehicle:'TRK-6604', expiry:'05 Apr 2027', expirySoon:false, trips:265, distance:'20,110 km' },
+            { id:'DRV-006', name:'Eko Prasetyo',    initials:'EP', status:'On Duty',  statusClass:'badge-on-duty',  score:85, vehicle:'TRK-5531', expiry:'28 Feb 2027', expirySoon:false, trips:230, distance:'17,890 km' },
+            { id:'DRV-007', name:'Fajar Nugroho',   initials:'FN', status:'On Duty',  statusClass:'badge-on-duty',  score:67, vehicle:'TRK-4418', expiry:'30 Nov 2026', expirySoon:false, trips:174, distance:'13,450 km' },
+            { id:'DRV-008', name:'Gilang Ramadhan', initials:'GR', status:'Off Duty', statusClass:'badge-off-duty', score:93, vehicle:'TRK-3302', expiry:'14 Jun 2027', expirySoon:false, trips:298, distance:'22,340 km' },
+        ];
+
+        function openDriverModal(id) {
+            const d = driverData.find(x => x.id === id);
+            if (!d) return;
+
+            document.getElementById('modalAvatar').textContent   = d.initials;
+            document.getElementById('modalName').textContent     = d.name;
+            document.getElementById('modalIdStatus').textContent = d.id + ' · ' + d.status;
+            document.getElementById('modalDrvId').textContent    = d.id;
+            document.getElementById('modalVehicle').textContent  = d.vehicle;
+            document.getElementById('modalTrips').textContent    = d.trips + ' trips';
+            document.getElementById('modalDistance').textContent = d.distance;
+
+            document.getElementById('modalStatus').innerHTML =
+                `<span class="badge ${d.statusClass}">${d.status}</span>`;
+
+            const expiryEl = document.getElementById('modalExpiry');
+            expiryEl.textContent = d.expiry;
+            expiryEl.style.color = d.expirySoon ? 'var(--danger)' : '';
+
+            const scoreColor = d.score >= 90 ? 'var(--success)' : d.score >= 70 ? 'var(--warning)' : 'var(--danger)';
+            document.getElementById('modalScore').textContent     = d.score + '%';
+            document.getElementById('modalScore').style.color    = scoreColor;
+            document.getElementById('modalScoreBar').style.cssText = `width:${d.score}%; background:${scoreColor};`;
+
+            document.getElementById('driverModal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('driverModal').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    </script>
 
 </body>
 </html>

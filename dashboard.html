@@ -220,7 +220,7 @@
                 <div class="card">
                     <div class="card-header">
                         <h2>Operational Alerts</h2>
-                        <a href="#" class="view-all-link">View All</a>
+                        <a href="#" class="view-all-link" onclick="event.preventDefault();openAlertModal()">View All</a>
                     </div>
                     <div class="card-body">
                         <div class="alerts-list">
@@ -292,16 +292,34 @@
                 <div class="card">
                     <div class="card-header">
                         <h2>Driver Scoreboard</h2>
-                        <a href="#" class="view-all-link">Ranking</a>
+                        <a href="#" class="view-all-link" onclick="event.preventDefault();openScoreModal()">Ranking</a>
                     </div>
                     <div class="card-body">
                         <div class="scoreboard-list">
                             <div class="scoreboard-item">
                                 <div class="scoreboard-rank">1</div>
-                                <div class="scoreboard-info">
-                                    <div class="scoreboard-name">M. Ali</div>
-                                </div>
+                                <div class="scoreboard-info"><div class="scoreboard-name">M. Ali</div></div>
                                 <div class="scoreboard-score">99%</div>
+                            </div>
+                            <div class="scoreboard-item">
+                                <div class="scoreboard-rank">2</div>
+                                <div class="scoreboard-info"><div class="scoreboard-name">Budi Santoso</div></div>
+                                <div class="scoreboard-score">95%</div>
+                            </div>
+                            <div class="scoreboard-item">
+                                <div class="scoreboard-rank">3</div>
+                                <div class="scoreboard-info"><div class="scoreboard-name">Gilang Ramadhan</div></div>
+                                <div class="scoreboard-score">93%</div>
+                            </div>
+                            <div class="scoreboard-item">
+                                <div class="scoreboard-rank">4</div>
+                                <div class="scoreboard-info"><div class="scoreboard-name">Dimas Prayoga</div></div>
+                                <div class="scoreboard-score">91%</div>
+                            </div>
+                            <div class="scoreboard-item">
+                                <div class="scoreboard-rank">5</div>
+                                <div class="scoreboard-info"><div class="scoreboard-name">Chandra Wijaya</div></div>
+                                <div class="scoreboard-score">88%</div>
                             </div>
                         </div>
                     </div>
@@ -313,5 +331,274 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="js/main.js"></script>
     <script src="js/charts.js"></script>
+
+    <!-- ══ MODALS ══ -->
+    <style>
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.4); z-index: 999;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: #fff; border-radius: 14px;
+            width: 100%; max-width: 540px; max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: modalIn 0.2s ease;
+        }
+        @keyframes modalIn {
+            from { transform: translateY(14px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px; border-bottom: 1px solid var(--border-light);
+            position: sticky; top: 0; background: #fff; z-index: 1;
+        }
+        .modal-header h3 { font-size: 16px; font-weight: 700; }
+        .modal-header p  { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+        .modal-close {
+            width: 32px; height: 32px; border: 1px solid var(--border);
+            border-radius: 6px; background: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: var(--text-secondary); line-height: 1;
+            flex-shrink: 0;
+        }
+        .modal-close:hover { background: var(--bg-page); }
+
+        /* ── Alert modal ── */
+        .alert-modal-list { padding: 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+        .alert-modal-item {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 14px 16px; border-radius: 8px; cursor: pointer;
+            transition: filter 0.15s;
+        }
+        .alert-modal-item:hover { filter: brightness(0.97); }
+        .alert-modal-item.alert-critical { background:#FEF2F2; border:1px solid #FECACA; }
+        .alert-modal-item.alert-warning  { background:#FFFBEB; border:1px solid #FDE68A; }
+        .alert-modal-item.alert-info     { background:#FFFBEB; border:1px solid #FDE68A; }
+        .alert-modal-icon { flex-shrink:0; width:20px; height:20px; margin-top:1px; }
+        .alert-modal-item.alert-critical .alert-modal-icon svg { fill: var(--danger); }
+        .alert-modal-item.alert-warning  .alert-modal-icon svg,
+        .alert-modal-item.alert-info     .alert-modal-icon svg { fill: var(--warning); }
+        .alert-modal-title  { font-size:13px; font-weight:600; color:var(--text-primary); }
+        .alert-modal-detail { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+        .alert-modal-badge  {
+            margin-left: auto; flex-shrink:0;
+            font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px;
+        }
+        .badge-critical { background:#FEE2E2; color:#DC2626; }
+        .badge-warning  { background:#FEF9C3; color:#CA8A04; }
+        .badge-info     { background:#EFF6FF; color:#2563EB; }
+
+        /* Alert detail sub-modal */
+        .alert-detail-box {
+            margin: 0 24px 20px; padding:16px;
+            background: var(--bg-page); border-radius:8px;
+            border: 1px solid var(--border);
+        }
+        .alert-detail-row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border-light); font-size:13px; }
+        .alert-detail-row:last-child { border-bottom:none; }
+        .alert-detail-row span:first-child { color:var(--text-secondary); }
+        .alert-detail-row span:last-child  { font-weight:600; }
+        .alert-action-bar { padding:0 24px 20px; display:flex; gap:10px; }
+        .btn-alert-resolve {
+            padding:9px 18px; background:var(--success); color:#fff; border:none;
+            border-radius:6px; font-size:14px; font-weight:600; cursor:pointer; font-family:var(--font);
+        }
+        .btn-alert-dismiss {
+            padding:9px 18px; background:#fff; color:var(--text-secondary);
+            border:1px solid var(--border); border-radius:6px; font-size:14px;
+            font-weight:500; cursor:pointer; font-family:var(--font);
+        }
+
+        /* ── Scoreboard modal ── */
+        .scoreboard-modal-list { padding: 8px 24px 20px; }
+        .score-modal-item {
+            display:flex; align-items:center; gap:14px;
+            padding:14px 0; border-bottom:1px solid var(--border-light);
+        }
+        .score-modal-item:last-child { border-bottom:none; }
+        .score-rank {
+            width:28px; height:28px; border-radius:50%; flex-shrink:0;
+            display:flex; align-items:center; justify-content:center;
+            font-size:12px; font-weight:700;
+        }
+        .rank-1 { background:#FEF9C3; color:#CA8A04; border:2px solid #FDE68A; }
+        .rank-2 { background:#F3F4F6; color:#6B7280; border:2px solid #E5E7EB; }
+        .rank-3 { background:#FEF2F2; color:#DC2626; border:2px solid #FECACA; }
+        .rank-other { background:var(--bg-page); color:var(--text-muted); border:2px solid var(--border); }
+        .score-avatar {
+            width:38px; height:38px; border-radius:50%; flex-shrink:0;
+            background:rgba(65,105,225,0.1); color:var(--primary);
+            display:flex; align-items:center; justify-content:center;
+            font-size:13px; font-weight:700;
+        }
+        .score-info { flex:1; }
+        .score-name  { font-size:14px; font-weight:600; }
+        .score-vehicle { font-size:12px; color:var(--text-secondary); margin-top:1px; }
+        .score-bar-wrap { display:flex; align-items:center; gap:8px; min-width:120px; }
+        .score-track { flex:1; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+        .score-fill  { height:100%; border-radius:3px; }
+        .score-pct   { font-size:13px; font-weight:700; min-width:36px; text-align:right; }
+    </style>
+
+    <!-- Alert Modal -->
+    <div class="modal-overlay" id="alertModal" onclick="if(event.target===this)closeAlertModal()">
+        <div class="modal" id="alertModalInner">
+            <div class="modal-header">
+                <div>
+                    <h3>Operational Alerts</h3>
+                    <p id="alertModalSubtitle">5 active alerts</p>
+                </div>
+                <button class="modal-close" onclick="closeAlertModal()">×</button>
+            </div>
+            <!-- list injected by JS -->
+            <div id="alertModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Scoreboard Modal -->
+    <div class="modal-overlay" id="scoreModal" onclick="if(event.target===this)closeScoreModal()">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <h3>Driver Scoreboard</h3>
+                    <p>Full ranking · Oct 2026</p>
+                </div>
+                <button class="modal-close" onclick="closeScoreModal()">×</button>
+            </div>
+            <div class="scoreboard-modal-list" id="scoreModalBody"></div>
+        </div>
+    </div>
+
+    <script>
+    // ══ DATA ══
+    const alertsData = [
+        { id:'ALT-001', type:'critical', title:'Vehicle #TRK-9921: Low Fuel',    detail:'Jakarta Port · 12% remaining',         vehicle:'TRK-9921', category:'Low Fuel',      priority:'Critical', due:'Immediate action' },
+        { id:'ALT-002', type:'warning',  title:'Driver license · M. Ali',         detail:'Expires 18 Oct 2026 · Due in 3 days',  vehicle:'—',         category:'License Expiry',priority:'Warning',  due:'18 Oct 2026' },
+        { id:'ALT-003', type:'critical', title:'STNK renewal · TRK-8842',         detail:'Expires 01 Nov 2026 · Due in 17 days', vehicle:'TRK-8842',  category:'Document',      priority:'Critical', due:'01 Nov 2026' },
+        { id:'ALT-004', type:'info',     title:'KIR inspection · TRK-7710',       detail:'Due 20 Oct 2026 · Book an inspection', vehicle:'TRK-7710',  category:'Inspection',    priority:'Medium',   due:'20 Oct 2026' },
+        { id:'ALT-005', type:'info',     title:'Scheduled service · TRK-9921',    detail:'Due 17 Oct 2026 · 40,000 km service',  vehicle:'TRK-9921',  category:'Maintenance',   priority:'Medium',   due:'17 Oct 2026' },
+    ];
+
+    const scoreboardData = [
+        { rank:1, name:'M. Ali',          initials:'MA', vehicle:'TRK-0063', score:99 },
+        { rank:2, name:'Budi Santoso',    initials:'BS', vehicle:'TRK-8842', score:95 },
+        { rank:3, name:'Gilang Ramadhan', initials:'GR', vehicle:'TRK-3302', score:93 },
+        { rank:4, name:'Dimas Prayoga',   initials:'DP', vehicle:'TRK-6604', score:91 },
+        { rank:5, name:'Chandra Wijaya',  initials:'CW', vehicle:'TRK-7710', score:88 },
+        { rank:6, name:'Eko Prasetyo',    initials:'EP', vehicle:'TRK-5531', score:85 },
+        { rank:7, name:'Ahmad Fauzi',     initials:'AF', vehicle:'TRK-9921', score:72 },
+        { rank:8, name:'Fajar Nugroho',   initials:'FN', vehicle:'TRK-4418', score:67 },
+    ];
+
+    // ══ ALERT MODAL ══
+    function openAlertModal() {
+        const body = document.getElementById('alertModalBody');
+        body.innerHTML = '<div class="alert-modal-list">' +
+            alertsData.map(a => `
+                <div class="alert-modal-item alert-${a.type}" onclick="showAlertDetail('${a.id}')">
+                    <div class="alert-modal-icon">
+                        ${ a.type === 'info'
+                            ? '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="8"/><path d="M10 6v4m0 2v2" stroke="white" stroke-width="1.5" fill="none"/></svg>'
+                            : '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2l8 14H2L10 2zm0 5v4m0 2v2" stroke="white" stroke-width="0.5" fill="currentColor"/></svg>'
+                        }
+                    </div>
+                    <div style="flex:1;">
+                        <div class="alert-modal-title">${a.title}</div>
+                        <div class="alert-modal-detail">${a.detail}</div>
+                    </div>
+                    <span class="alert-modal-badge badge-${a.type === 'critical' ? 'critical' : a.type === 'warning' ? 'warning' : 'info'}">${a.priority}</span>
+                </div>`
+            ).join('') +
+        '</div>';
+
+        document.getElementById('alertModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function showAlertDetail(id) {
+        const a = alertsData.find(x => x.id === id);
+        if (!a) return;
+
+        const body = document.getElementById('alertModalBody');
+        body.innerHTML = `
+            <div class="alert-modal-list">
+                <div class="alert-modal-item alert-${a.type}" style="cursor:default;">
+                    <div class="alert-modal-icon">
+                        ${ a.type === 'info'
+                            ? '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="8"/><path d="M10 6v4m0 2v2" stroke="white" stroke-width="1.5" fill="none"/></svg>'
+                            : '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2l8 14H2L10 2z"/></svg>'
+                        }
+                    </div>
+                    <div>
+                        <div class="alert-modal-title">${a.title}</div>
+                        <div class="alert-modal-detail">${a.detail}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="alert-detail-box">
+                <div class="alert-detail-row"><span>Alert ID</span><span>${a.id}</span></div>
+                <div class="alert-detail-row"><span>Category</span><span>${a.category}</span></div>
+                <div class="alert-detail-row"><span>Priority</span><span>${a.priority}</span></div>
+                <div class="alert-detail-row"><span>Vehicle</span><span>${a.vehicle}</span></div>
+                <div class="alert-detail-row"><span>Due Date</span><span>${a.due}</span></div>
+            </div>
+            <div class="alert-action-bar">
+                <button class="btn-alert-resolve" onclick="resolveAlert('${a.id}')">✓ Mark Resolved</button>
+                <button class="btn-alert-dismiss" onclick="openAlertModal()">← Back to List</button>
+            </div>`;
+    }
+
+    function resolveAlert(id) {
+        const idx = alertsData.findIndex(x => x.id === id);
+        if (idx > -1) alertsData.splice(idx, 1);
+        document.getElementById('alertModalSubtitle').textContent = alertsData.length + ' active alerts';
+        openAlertModal();
+    }
+
+    function closeAlertModal() {
+        document.getElementById('alertModal').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    // ══ SCOREBOARD MODAL ══
+    function openScoreModal() {
+        const body = document.getElementById('scoreModalBody');
+        body.innerHTML = scoreboardData.map(d => {
+            const scoreColor = d.score >= 90 ? 'var(--success)' : d.score >= 70 ? 'var(--warning)' : 'var(--danger)';
+            const rankClass  = d.rank === 1 ? 'rank-1' : d.rank === 2 ? 'rank-2' : d.rank === 3 ? 'rank-3' : 'rank-other';
+            return `
+            <div class="score-modal-item">
+                <div class="score-rank ${rankClass}">${d.rank}</div>
+                <div class="score-avatar">${d.initials}</div>
+                <div class="score-info">
+                    <div class="score-name">${d.name}</div>
+                    <div class="score-vehicle">${d.vehicle}</div>
+                </div>
+                <div class="score-bar-wrap">
+                    <div class="score-track">
+                        <div class="score-fill" style="width:${d.score}%;background:${scoreColor};"></div>
+                    </div>
+                    <span class="score-pct" style="color:${scoreColor};">${d.score}%</span>
+                </div>
+            </div>`;
+        }).join('');
+
+        document.getElementById('scoreModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeScoreModal() {
+        document.getElementById('scoreModal').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { closeAlertModal(); closeScoreModal(); }
+    });
+    </script>
 </body>
 </html>

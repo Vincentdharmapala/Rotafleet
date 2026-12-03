@@ -258,17 +258,196 @@
             font-weight: 600;
         }
 
-        @media (max-width: 1100px) {
-            .stats-row { grid-template-columns: repeat(2,1fr); }
+        /* Modal overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
         }
-        @media (max-width: 768px) {
-            .stats-row { grid-template-columns: repeat(2,1fr); }
-            .data-table th:nth-child(5),
-            .data-table td:nth-child(5) { display: none; }
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: modalIn 0.2s ease;
         }
+        @keyframes modalIn {
+            from { transform: translateY(16px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .modal-title { font-size: 16px; font-weight: 700; }
+        .modal-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+        .modal-close {
+            width: 32px; height: 32px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: none;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-secondary);
+            font-size: 18px;
+            line-height: 1;
+        }
+        .modal-close:hover { background: var(--bg-page); }
+        .modal-body { padding: 24px; }
+
+        /* Detail grid inside modal */
+        .detail-section { margin-bottom: 24px; }
+        .detail-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+        .detail-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .detail-box {
+            background: var(--bg-page);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+        }
+        .detail-box-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+        .detail-box-value { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .detail-box-value.full { grid-column: 1 / -1; }
+
+        /* Fuel bar in modal */
+        .modal-fuel-bar-track {
+            height: 8px; background: var(--border);
+            border-radius: 4px; overflow: hidden; margin-top: 6px;
+        }
+        .modal-fuel-bar-fill { height: 100%; border-radius: 4px; }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .btn-modal-secondary {
+            padding: 9px 18px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-white);
+            font-size: 14px; font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font);
+        }
+        .btn-modal-primary {
+            padding: 9px 18px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--primary);
+            color: white;
+            font-size: 14px; font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+        }
+        .btn-modal-primary:hover { background: var(--primary-dark); }
     </style>
 </head>
 <body class="dashboard-page">
+
+    <!-- ══ VEHICLE DETAIL MODAL ══ -->
+    <div class="modal-overlay" id="vehicleModal" onclick="if(event.target===this)closeModal()">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title" id="modalVehicleId"></div>
+                    <div class="modal-subtitle" id="modalVehicleType"></div>
+                </div>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+
+                <div class="detail-section">
+                    <div class="detail-section-title">Vehicle Information</div>
+                    <div class="detail-grid-2">
+                        <div class="detail-box">
+                            <div class="detail-box-label">Plate Number</div>
+                            <div class="detail-box-value" id="modalPlate"></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">Vehicle Type</div>
+                            <div class="detail-box-value" id="modalType"></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">Status</div>
+                            <div class="detail-box-value" id="modalStatus"></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">Last Location</div>
+                            <div class="detail-box-value" id="modalLocation"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">Fuel & Mileage</div>
+                    <div class="detail-grid-2">
+                        <div class="detail-box" style="grid-column:1/-1;">
+                            <div class="detail-box-label">Fuel Level</div>
+                            <div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
+                                <div class="modal-fuel-bar-track" style="flex:1;">
+                                    <div class="modal-fuel-bar-fill" id="modalFuelBar"></div>
+                                </div>
+                                <span style="font-size:14px;font-weight:700;" id="modalFuelPct"></span>
+                            </div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">Odometer</div>
+                            <div class="detail-box-value" id="modalOdometer"></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">Last Service</div>
+                            <div class="detail-box-value" id="modalLastService"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section" style="margin-bottom:0;">
+                    <div class="detail-section-title">Assigned Driver</div>
+                    <div class="detail-grid-2">
+                        <div class="detail-box">
+                            <div class="detail-box-label">Driver Name</div>
+                            <div class="detail-box-value" id="modalDriver"></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-box-label">Driver ID</div>
+                            <div class="detail-box-value" id="modalDriverId"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-secondary" onclick="closeModal()">Close</button>
+                <button class="btn-modal-primary">Edit Vehicle</button>
+            </div>
+        </div>
+    </div>
 
     <aside class="sidebar">
         <div class="sidebar-header">
@@ -404,7 +583,7 @@
                             </div>
                         </td>
                         <td>Jakarta Port</td>
-                        <td><button class="btn-view">View</button></td>
+                        <td><button class="btn-view" onclick="openVehicleModal('TRK-9921')">View</button></td>
                     </tr>
                     <tr>
                         <td><span class="vehicle-id">TRK-8842</span></td>
@@ -419,7 +598,7 @@
                             </div>
                         </td>
                         <td>Jl. Sudirman</td>
-                        <td><button class="btn-view">View</button></td>
+                        <td><button class="btn-view" onclick="openVehicleModal('TRK-8842')">View</button></td>
                     </tr>
                     <tr>
                         <td><span class="vehicle-id">TRK-7710</span></td>
@@ -434,7 +613,7 @@
                             </div>
                         </td>
                         <td>Tanah Abang</td>
-                        <td><button class="btn-view">View</button></td>
+                        <td><button class="btn-view" onclick="openVehicleModal('TRK-7710')">View</button></td>
                     </tr>
                     <tr>
                         <td><span class="vehicle-id">TRK-6604</span></td>
@@ -449,7 +628,7 @@
                             </div>
                         </td>
                         <td>Kebayoran Baru</td>
-                        <td><button class="btn-view">View</button></td>
+                        <td><button class="btn-view" onclick="openVehicleModal('TRK-6604')">View</button></td>
                     </tr>
                     <tr>
                         <td><span class="vehicle-id">TRK-5531</span></td>
@@ -464,7 +643,7 @@
                             </div>
                         </td>
                         <td>Pulogadung</td>
-                        <td><button class="btn-view">View</button></td>
+                        <td><button class="btn-view" onclick="openVehicleModal('TRK-5531')">View</button></td>
                     </tr>
                     <tr>
                         <td><span class="vehicle-id">TRK-4418</span></td>
@@ -479,7 +658,7 @@
                             </div>
                         </td>
                         <td>Cilandak</td>
-                        <td><button class="btn-view">View</button></td>
+                        <td><button class="btn-view" onclick="openVehicleModal('TRK-4418')">View</button></td>
                     </tr>
                     <tr>
                         <td><span class="vehicle-id">TRK-3302</span></td>
@@ -494,7 +673,7 @@
                             </div>
                         </td>
                         <td>Grogol</td>
-                        <td><button class="btn-view">View</button></td>
+                        <td><button class="btn-view" onclick="openVehicleModal('TRK-3302')">View</button></td>
                     </tr>
                     <tr>
                         <td><span class="vehicle-id">TRK-2219</span></td>
@@ -509,10 +688,7 @@
                             </div>
                         </td>
                         <td>Bekasi Barat</td>
-                        <td><button class="btn-view">View</button></td>
-                    </tr>
-                </tbody>
-            </table>
+                        <td><button class="btn-view" onclick="openVehicleModal('TRK-2219')">View</button></td>
 
             <!-- Pagination -->
             <div class="pagination">
@@ -531,6 +707,53 @@
             </div>
         </div>
     </main>
+
+    <script>
+        const vehicleData = [
+            { id:'TRK-9921', plate:'B 1234 XYZ', type:'Truck', status:'Warning', statusClass:'badge-warning', driver:'Ahmad Fauzi', driverId:'DRV-003', fuel:12, location:'Jakarta Port', odometer:'98,420 km', lastService:'12 Aug 2026' },
+            { id:'TRK-8842', plate:'B 5678 ABC', type:'Truck', status:'Active',  statusClass:'badge-active',  driver:'Budi Santoso',   driverId:'DRV-002', fuel:78, location:'Jl. Sudirman',   odometer:'54,210 km', lastService:'01 Sep 2026' },
+            { id:'TRK-7710', plate:'B 9012 DEF', type:'Van',   status:'Idle',    statusClass:'badge-idle',    driver:'Chandra Wijaya', driverId:'DRV-004', fuel:55, location:'Tanah Abang',    odometer:'67,890 km', lastService:'20 Jul 2026' },
+            { id:'TRK-6604', plate:'B 3456 GHI', type:'Truck', status:'Active',  statusClass:'badge-active',  driver:'Dimas Prayoga',  driverId:'DRV-005', fuel:91, location:'Kebayoran Baru', odometer:'31,540 km', lastService:'15 Oct 2026' },
+            { id:'TRK-5531', plate:'B 7890 JKL', type:'Pickup',status:'Active',  statusClass:'badge-active',  driver:'Eko Prasetyo',   driverId:'DRV-006', fuel:67, location:'Pulogadung',     odometer:'42,100 km', lastService:'03 Oct 2026' },
+            { id:'TRK-4418', plate:'B 1122 MNO', type:'Truck', status:'Active',  statusClass:'badge-active',  driver:'Fajar Nugroho',  driverId:'DRV-007', fuel:44, location:'Cilandak',       odometer:'85,670 km', lastService:'28 Aug 2026' },
+            { id:'TRK-3302', plate:'B 3344 PQR', type:'Van',   status:'Offline', statusClass:'badge-offline', driver:'Gilang Ramadhan', driverId:'DRV-008', fuel:33, location:'Grogol',         odometer:'112,300 km', lastService:'10 Jun 2026' },
+            { id:'TRK-2219', plate:'B 5566 STU', type:'Pickup',status:'Active',  statusClass:'badge-active',  driver:'Hendra Kusuma',  driverId:'DRV-009', fuel:82, location:'Bekasi Barat',   odometer:'28,750 km', lastService:'22 Sep 2026' },
+        ];
+
+        function openVehicleModal(id) {
+            const v = vehicleData.find(x => x.id === id);
+            if (!v) return;
+
+            document.getElementById('modalVehicleId').textContent = v.id;
+            document.getElementById('modalVehicleType').textContent = v.type + ' · ' + v.plate;
+            document.getElementById('modalPlate').textContent = v.plate;
+            document.getElementById('modalType').textContent = v.type;
+            document.getElementById('modalLocation').textContent = v.location;
+            document.getElementById('modalDriver').textContent = v.driver;
+            document.getElementById('modalDriverId').textContent = v.driverId;
+            document.getElementById('modalOdometer').textContent = v.odometer;
+            document.getElementById('modalLastService').textContent = v.lastService;
+
+            // Status badge
+            document.getElementById('modalStatus').innerHTML = `<span class="badge ${v.statusClass}">${v.status}</span>`;
+
+            // Fuel bar
+            const fuelColor = v.fuel <= 20 ? 'var(--danger)' : v.fuel <= 50 ? 'var(--warning)' : 'var(--success)';
+            document.getElementById('modalFuelBar').style.cssText = `width:${v.fuel}%; background:${fuelColor};`;
+            document.getElementById('modalFuelPct').textContent = v.fuel + '%';
+            document.getElementById('modalFuelPct').style.color = fuelColor;
+
+            document.getElementById('vehicleModal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('vehicleModal').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    </script>
 
 </body>
 </html>
